@@ -185,3 +185,22 @@ TEST_CASE("rotating_file_logger5", "[rotating_logger]") {
         }
     }
 }
+
+// test get current_size
+TEST_CASE("rotating_file_logger6", "[rotating_logger]") {
+    prepare_logdir();
+    size_t max_size = 1024 * 10;
+    spdlog::filename_t basename = SPDLOG_FILENAME_T(ROTATING_LOG);
+    auto sink = std::make_shared<spdlog::sinks::rotating_file_sink_st>(basename, max_size, 2);
+    auto logger = std::make_shared<spdlog::logger>("rotating_sink_logger", sink);
+    logger->set_pattern("%v");
+    REQUIRE(sink->current_size() == 0);
+    const std::string message = "Test message";
+
+    const size_t message_size = message.size() + std::string(spdlog::details::os::default_eol).size();
+
+    for (int i = 0; i < 10; ++i) {
+        logger->info(message);
+        REQUIRE(sink->current_size() == message_size * (i + 1));
+    }
+}
